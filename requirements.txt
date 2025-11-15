@@ -1,6 +1,6 @@
 Flask
 pandas
-ctransformers[cuda]
+ctransformers
 pytesseract
 pdf2image
 Pillow

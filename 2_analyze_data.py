@@ -49,7 +49,6 @@ def load_model():
             MODEL_PATH,
             model_type="mistral",
             context_length=4096,  # Set to your model's context window
-            n_gpu_layers=50,      # Adjust this value based on your VRAM
             temperature=0.0       # We want deterministic output
         )
         print("Model loaded successfully.")
