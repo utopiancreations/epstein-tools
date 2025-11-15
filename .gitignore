@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.env
+.venv
+venv/
+
+# Data & Models (Keep these local and private)
+SOURCE_FILES/
+processed_text/
+models/
+*.csv
+*.dat
+*.opt
+*.db
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epstein Files Analysis</title>
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --text-color: #e0e0e0;
+            --header-color: #ffffff;
+            --border-color: #444444;
+            --row-alt-color: #2a2a2a;
+            --row-hover-color: #3c3c3c;
+            --search-bg: #333333;
+            --search-text: #ffffff;
+            --link-color: #8ab4f8;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--header-color);
+            font-weight: 500;
+        }
+        #search-box {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--search-bg);
+            color: var(--search-text);
+            box-sizing: border-box; /* Important */
+        }
+        #search-box:focus {
+            outline: none;
+            border-color: var(--link-color);
+            box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.3);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: var(--search-bg);
+            color: var(--header-color);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        tr {
+            background-color: var(--bg-color);
+        }
+        tr:nth-child(even) {
+            background-color: var(--row-alt-color);
+        }
+        tr:hover {
+            background-color: var(--row-hover-color);
+        }
+        td.col-person {
+            width: 15%;
+            font-weight: 500;
+            color: var(--header-color);
+        }
+        td.col-accusation { width: 35%; }
+        td.col-source {
+            width: 15%;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 13px;
+            color: #9e9e9e;
+            word-break: break-all;
+        }
+        td.col-context {
+            width: 35%;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 13px;
+            color: #b0b0b0;
+            word-break: break-word;
+            white-space: pre-wrap; /* Preserve line breaks */
+        }
+        #record-count {
+            margin-bottom: 12px;
+            font-style: italic;
+            color: #9e9e9e;
+        }
+        .no-results {
+            padding: 20px;
+            text-align: center;
+            font-style: italic;
+            color: #9e9e9e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Epstein Files Analysis Tool</h1>
+
+        <div id="record-count">{{ num_records }} records found</div>
+
+        <input type="text" id="search-box" onkeyup="filterTable()" placeholder="Search for any text in any column...">
+
+        <table>
+            <thead id="table-header">
+                <tr>
+                    <th>Person</th>
+                    <th>Accusation / Implication</th>
+                    <th>Source File</th>
+                    <th>Source Context (Snippet)</th>
+                </tr>
+            </thead>
+            <tbody id="results-table-body">
+                {% for record in records %}
+                <tr>
+                    <td class="col-person">{{ record.person }}</td>
+                    <td class="col-accusation">{{ record.accusation }}</td>
+                    <td class="col-source">{{ record.source_file }}</td>
+                    <td class="col-context">{{ record.source_text }}</td>
+                </tr>
+                {% else %}
+                <tr id="no-results-row">
+                    <td colspan="4" class="no-results">
+                        {% if not records %}
+                            No data found. Please run `python 2_analyze_data.py` to generate results.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function filterTable() {
+            var input, filter, table, tbody, tr, td, i, j, txtValue, rowFound;
+            input = document.getElementById("search-box");
+            filter = input.value.toUpperCase();
+            tbody = document.getElementById("results-table-body");
+            tr = tbody.getElementsByTagName("tr");
+            var noResultsRow = document.getElementById("no-results-row");
+            var foundCount = 0;
+
+            if (noResultsRow) {
+                noResultsRow.style.display = "none"; // Hide no-results row by default
+            }
+
+            for (i = 0; i < tr.length; i++) {
+                // Skip the no-results row
+                if (tr[i].id === "no-results-row") continue;
+
+                rowFound = false;
+                td = tr[i].getElementsByTagName("td");
+                for (j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            rowFound = true;
+                            break; // Found a match, no need to check other cells
+                        }
+                    }
+                }
+
+                if (rowFound) {
+                    tr[i].style.display = "";
+                    foundCount++;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+
+            // Update record count
+            var countEl = document.getElementById("record-count");
+            if (filter === "") {
+                countEl.innerHTML = "{{ num_records }} records found";
+            } else {
+                countEl.innerHTML = `Displaying ${foundCount} of {{ num_records }} records`;
+            }
+
+            // Show no-results row if no rows are found AND there was data to search
+            if (foundCount === 0 && {{ num_records }} > 0) {
+                if (noResultsRow) {
+                    noResultsRow.style.display = "table-row";
+                    noResultsRow.getElementsByTagName("td")[0].innerText = "No records match your search filter.";
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

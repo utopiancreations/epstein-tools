@@ -1,0 +1,6 @@
+Flask
+pandas
+ctransformers[cuda]
+pytesseract
+pdf2image
+Pillow
